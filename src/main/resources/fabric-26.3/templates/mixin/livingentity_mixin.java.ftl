@@ -59,6 +59,14 @@ public abstract class LivingEntityMixin {
 			LivingEntityEvents.START_USE_ITEM.invoker().onStartUseItem(entity, stack);
 	}
 
+	@Inject(method = "completeUsingItem()V", at = @At("HEAD"))
+	public void completeUsingItem(CallbackInfo ci) {
+		LivingEntity entity = (LivingEntity) (Object) this;
+		ItemStack stack = entity.getUseItem();
+		if (!stack.isEmpty() && entity.isUsingItem() && stack.equals(entity.getItemInHand(entity.getUsedItemHand())))
+			LivingEntityEvents.FINISH_USE_ITEM.invoker().onFinishUseItem(entity, stack, stack.getUseDuration(entity));
+	}
+
 	@Inject(method = "heal(F)V", at = @At("HEAD"), cancellable = true)
 	public void heal(float amount, CallbackInfo ci) {
 		if (!LivingEntityEvents.ENTITY_HEAL.invoker().onEntityHeal((LivingEntity) (Object) this, amount))

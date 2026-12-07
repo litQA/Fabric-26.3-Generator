@@ -8,7 +8,7 @@ The plugin is based on the official Fabric-Generator-MCreator project and adds p
 
 | Component | Version |
 | --- | --- |
-| Plugin | 2026.3-2.10.4.31 |
+| Plugin | 2026.3-2.10.5.37 |
 | MCreator | 2026.3.49611 |
 | Supported MCreator versions | 2026.3.x (2026.3.49611 and later) |
 | Minecraft | 26.3 |

@@ -47,7 +47,7 @@ public class ${JavaModName} implements ModInitializer {
 		<#if types.fluids?has_content>${JavaModName}Fluids.load();</#if>
 		<#if types.livingentities?has_content>${JavaModName}Entities.load();</#if>
 		<#if types.blocks?has_content>${JavaModName}Blocks.load();</#if>
-		<#if types.blockentities?has_content>${JavaModName}BlockEntities.load();</#if>
+		<#if (types.base_blockentities![])?has_content || (blockentities![])?has_content>${JavaModName}BlockEntities.load();</#if>
 		<#if types.blocks?filter(e -> e.isSign())?size != 0>${JavaModName}WoodTypes.load();</#if>
 		<#if types.attributes?has_content>${JavaModName}Attributes.load();</#if>
 		<#if types.items?has_content>${JavaModName}Items.load();</#if>

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.3-2.10.5.37
+
+### Fixes
+Fixed 2 bugs.
+- Procedures bound to the item use finish trigger failed to compile because the trigger produced no source file.
+- Blocks with a block entity crashed the game on placement because the block entity type of the block was never registered.
+
 ## 2026.3-2.10.4.31
 
 ### New Content
