@@ -534,10 +534,18 @@ public class ${name}Entity extends ${extendsClass} <#if interfaces?size gt 0>imp
 				if (sourceentity.isSecondaryUseActive()) {
 			</#if>
 				if (sourceentity instanceof ServerPlayer serverPlayer) {
-					serverPlayer.openMenu(new MenuProvider() {
+					serverPlayer.openMenu(new ExtendedMenuProvider<FriendlyByteBuf>() {
 
 						@Override public Component getDisplayName() {
 							return Component.literal("${data.mobName}");
+						}
+
+						@Override public FriendlyByteBuf getScreenOpeningData(ServerPlayer player) {
+							FriendlyByteBuf packetBuffer = new FriendlyByteBuf(Unpooled.buffer());
+							packetBuffer.writeBlockPos(sourceentity.blockPosition());
+							packetBuffer.writeByte(0);
+							packetBuffer.writeVarInt(${name}Entity.this.getId());
+							return packetBuffer;
 						}
 
 						@Override public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {

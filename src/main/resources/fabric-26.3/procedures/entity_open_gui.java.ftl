@@ -2,7 +2,7 @@
 <#-- @formatter:off -->
 if(${input$entity} instanceof ServerPlayer _ent) {
 	BlockPos _bpos = ${toBlockPos(input$x,input$y,input$z)};
-	_ent.openMenu(new MenuProvider() {
+	_ent.openMenu(new ExtendedMenuProvider<FriendlyByteBuf>() {
 
 		@Override public Component getDisplayName() {
 			return Component.literal("${field$guiname}");
@@ -10,6 +10,10 @@ if(${input$entity} instanceof ServerPlayer _ent) {
 
 		@Override public boolean shouldCloseCurrentScreen() {
 			return false;
+		}
+
+		@Override public FriendlyByteBuf getScreenOpeningData(ServerPlayer player) {
+			return new FriendlyByteBuf(Unpooled.buffer()).writeBlockPos(_bpos);
 		}
 
 		@Override public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {

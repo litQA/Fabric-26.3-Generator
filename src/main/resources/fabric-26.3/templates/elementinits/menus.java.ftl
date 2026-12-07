@@ -29,8 +29,16 @@ package ${package}.init;
 public class ${JavaModName}Menus {
 
 	<#list guis as gui>
-	public static MenuType<${gui.getModElement().getName()}Menu> ${gui.getModElement().getRegistryNameUpper()};
+	public static ExtendedMenuType<${gui.getModElement().getName()}Menu, FriendlyByteBuf> ${gui.getModElement().getRegistryNameUpper()};
 	</#list>
+
+	<#-- Carries the GUI opening position from the server to the client, which cannot derive it otherwise -->
+	public static final StreamCodec<RegistryFriendlyByteBuf, FriendlyByteBuf> SCREEN_DATA_CODEC = StreamCodec.<RegistryFriendlyByteBuf, FriendlyByteBuf>of(
+			(RegistryFriendlyByteBuf buffer, FriendlyByteBuf data) -> {
+				byte[] payload = new byte[data.readableBytes()];
+				data.getBytes(data.readerIndex(), payload);
+				buffer.writeByteArray(payload);
+			}, (RegistryFriendlyByteBuf buffer) -> new FriendlyByteBuf(Unpooled.wrappedBuffer(buffer.readByteArray())));
 
 	public static void load() {
 	    <#list guis as gui>
@@ -72,8 +80,8 @@ public class ${JavaModName}Menus {
 		}
 	}
 
-	private static <M extends AbstractContainerMenu> MenuType<M> register(String registryname, MenuType.MenuSupplier<M> element) {
-		return Registry.register(BuiltInRegistries.MENU, Identifier.fromNamespaceAndPath(${JavaModName}.MODID, registryname), new MenuType<>(element, FeatureFlags.DEFAULT_FLAGS));
+	private static <M extends AbstractContainerMenu> ExtendedMenuType<M, FriendlyByteBuf> register(String registryname, ExtendedMenuType.ExtendedFactory<M, FriendlyByteBuf> factory) {
+		return Registry.register(BuiltInRegistries.MENU, Identifier.fromNamespaceAndPath(${JavaModName}.MODID, registryname), new ExtendedMenuType<>(factory, SCREEN_DATA_CODEC));
 	}
 
 	<#-- Implemented by mod blocks bound to a GUI so menus can check at runtime whether the block at the GUI opening position is bound to them -->

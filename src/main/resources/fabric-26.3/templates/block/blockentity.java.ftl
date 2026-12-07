@@ -23,7 +23,7 @@
 package ${package}.block.entity;
 
 <@javacompress>
-public class ${name}BlockEntity extends RandomizableContainerBlockEntity implements WorldlyContainer
+public class ${name}BlockEntity extends RandomizableContainerBlockEntity implements WorldlyContainer, ExtendedMenuProvider<FriendlyByteBuf>
 		<#if data.sensitiveToVibration>, GameEventListener.Provider<VibrationSystem.Listener>, VibrationSystem</#if> {
 
 	private NonNullList<ItemStack> stacks = NonNullList.withSize(${data.inventorySize}, ItemStack.EMPTY);
@@ -101,6 +101,10 @@ public class ${name}BlockEntity extends RandomizableContainerBlockEntity impleme
 		return ${data.inventoryStackSize};
 	}
 	</#if>
+
+	@Override public FriendlyByteBuf getScreenOpeningData(ServerPlayer player) {
+		return new FriendlyByteBuf(Unpooled.buffer()).writeBlockPos(this.worldPosition);
+	}
 
 	@Override public AbstractContainerMenu createMenu(int id, Inventory inventory) {
 		<#if !data.guiBoundTo?has_content>

@@ -107,11 +107,19 @@ public class ${name}Item extends Item {
 		);
 	}
 	<#if data.guiBoundTo?has_content>
-	private MenuProvider createMenuProvider(ItemStack stack, Player entity, InteractionHand hand) {
-		return new MenuProvider() {
+	private ExtendedMenuProvider<FriendlyByteBuf> createMenuProvider(ItemStack stack, Player entity, InteractionHand hand) {
+		return new ExtendedMenuProvider<FriendlyByteBuf>() {
 			@Override
 			public Component getDisplayName() {
 				return Component.literal("${data.name}");
+			}
+
+			@Override
+			public FriendlyByteBuf getScreenOpeningData(ServerPlayer player) {
+				FriendlyByteBuf packetBuffer = new FriendlyByteBuf(Unpooled.buffer());
+				packetBuffer.writeBlockPos(entity.blockPosition());
+				packetBuffer.writeByte(hand == InteractionHand.MAIN_HAND ? 0 : 1);
+				return packetBuffer;
 			}
 
 			@Override

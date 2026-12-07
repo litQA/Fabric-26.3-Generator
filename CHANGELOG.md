@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026.3-2.10.6.49
+
+### Fixes
+Fixed 3 bugs.
+- Right-click interactions on blocks and items never reached the server, so procedures bound to the interaction triggers did not run and GUIs opened from them never appeared.
+- GUI elements opened from an element or a procedure showed the player position instead of the position the GUI was opened at, so button actions ran on the wrong position.
+- Blocks with a bound GUI did not pass the opening position to the client.
+
 ## 2026.3-2.10.5.37
 
 ### Fixes
@@ -49,3 +57,4 @@ Fixed 3 bugs.
 - MCreator export looked for `build/libs/modid-1.0.jar` while generated workspaces produced a mod-id archive name; both sides now use `modid`.
 - Block registration called the removed private `Blocks.register` overload, so generated blocks failed to register.
 - The mod initializer and client initializer referenced optional loader classes that were absent in generated workspaces, so those workspaces failed to compile.
+
