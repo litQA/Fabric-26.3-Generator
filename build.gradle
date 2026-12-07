@@ -1,5 +1,3 @@
-import java.nio.file.Files
-
 plugins {
     id "java"
     id "idea"
@@ -7,125 +5,43 @@ plugins {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
-def buildNumberFile = file("build-number.txt")
-def lastBuildNumber = buildNumberFile.text.trim().toInteger()
-def buildNumber = lastBuildNumber + 1
-def pluginVersionFull = "${pluginVersion}.${buildNumber}-beta"
+// Version format: <mcreator_version>-<major>.<minor>.<patch>.<revision>
+// pluginVersion holds <mcreator_version>-<major>.<minor>.<patch>; pluginRevision is incremented
+// once per modified version-controlled source file and never reset.
+def pluginRevision = (findProperty("pluginRevision") ?: "0").toString()
+def pluginVersionFull = "${pluginVersion}.${pluginRevision}"
 version = pluginVersionFull
+
+def pluginDescriptor = new groovy.json.JsonSlurper().parse(file("plugin.json"))
+def pluginArchiveName = "${pluginDescriptor.id}.zip"
 
 // MCreator's build script configures idea.project, which only exists on the root project. As MCreator is included
 // here as a subproject, share this root project's IDEA project model with it so its configuration does not fail
-if(mcreator_path != "unassigned") {
+if (mcreator_path != "unassigned") {
     project(':MCreator').plugins.withType(IdeaPlugin).configureEach { ideaPlugin ->
         ideaPlugin.model.project = rootProject.idea.project
     }
 }
 
 tasks.named('processResources') {
+    // The plugin descriptor is expanded from the project root so the archive keeps plugin.json at its root.
     outputs.upToDateWhen { false }
+    inputs.property("pluginVersion", pluginVersionFull)
+    inputs.property("mcreatorVersion", mcreatorVersion)
+    inputs.property("mcVersion", mcVersion)
 
-    doFirst {
-        buildNumberFile.text = buildNumber.toString() + System.lineSeparator()
-    }
-
-    filesMatching('plugin.json') {
+    from("plugin.json") {
         expand(
                 mcVersion: mcVersion,
                 mcreatorVersion: mcreatorVersion,
-                pluginVersion: pluginVersionFull,
-                supportedVersion: {
-                    def p = mcreatorVersion.split("\\.")
-                    def majorlong = p[0] + p[1].padLeft(3, '0')
-
-                    if (p.length == 2)
-                        return majorlong
-
-                    return majorlong + p[2]
-                }() // Example: 2026.2 -> 2026002, 2026.2.33218 -> 202600233218
+                pluginVersion: pluginVersionFull
         )
     }
+    from("LICENSE")
 }
 
 tasks.jar {
-    archiveFileName.set(Globals.getArchiveName())
-}
-
-class Globals {
-    private static final def ARCHIVE_NAME = "generator-fabric-26.3" // The name of the exported file
-
-    static def getArchiveName() {
-        return ARCHIVE_NAME + ".zip"
-    }
-
-    static String getUserHome() {
-        return System.getProperty("user.home")
-    }
-
-    static File getWorkspaceRoot() {
-        return new File(System.getProperty("user.dir")).parentFile
-    }
-
-    static File getLocalMCreatorRoot() {
-        File apps = new File(getWorkspaceRoot(), "apps")
-        if (!apps.isDirectory())
-            return null
-
-        File preferred = new File(apps, "MCreatorEAP2026344621")
-        if (new File(preferred, "mcreator.exe").isFile() || new File(preferred, "mcreator").isFile())
-            return preferred
-
-        File[] candidates = apps.listFiles({ File file -> file.isDirectory() && (new File(file, "mcreator.exe").isFile() || new File(file, "mcreator").isFile()) } as FileFilter)
-        return candidates != null && candidates.length > 0 ? candidates[0] : null
-    }
-
-    static File getLocalMCreatorPlugins() {
-        File root = getLocalMCreatorRoot()
-        return root != null ? new File(root, "plugins") : null
-    }
-}
-
-// Keep all build paths relative to the project directory.
-
-tasks.register('install') {
-    dependsOn(tasks.named('jar'))
-    group("mcreator_plugins")
-    doLast {
-        File localPlugins = Globals.getLocalMCreatorPlugins()
-        File destination
-        if (localPlugins != null) {
-            destination = localPlugins
-        } else {
-            destination = new File(Globals.getUserHome(), ".mcreator/plugins")
-            println("Workspace MCreator installation was not found; using the user plugin directory.")
-        }
-        installPlugin(destination, new File(projectDir, "build/libs/${Globals.getArchiveName()}"))
-    }
-}
-
-//For Gradle 9
-tasks.register('runMCreatorFromCMD', Exec) {
-    dependsOn install
-    group("mcreator_plugins")
-    File localRoot = Globals.getLocalMCreatorRoot()
-    onlyIf { localRoot != null }
-    workingDir localRoot != null ? localRoot : projectDir
-    commandLine 'cmd', '/c', 'mcreator.exe'
-    standardOutput = System.out
-    errorOutput = System.err
-    ignoreExitValue = false
-}
-
-static def installPlugin(File directory, File original) {
-    if (!directory.exists() && !directory.mkdirs())
-        throw new RuntimeException("Could not create plugin directory: ${directory}")
-    File destination = new File(directory, Globals.getArchiveName())
-    try {
-        Files.copy(original.toPath(), destination.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
-        println("Plugin successfully installed to ${destination}")
-    } catch (IOException e) {
-        e.printStackTrace()
-        throw new RuntimeException("Could not install plugin!")
-    }
+    archiveFileName.set(pluginArchiveName)
 }
 
 subprojects { subproject ->

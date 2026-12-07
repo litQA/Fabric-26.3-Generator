@@ -1,6 +1,3 @@
-<img width="1000" alt="fabric generator banner 26 3" src="https://github.com/user-attachments/assets/c905545f-79cd-43ba-a377-c1f6da9c583d" />
-
-
 # Minecraft Fabric 26.3 Generator
 
 This repository contains a resource generator plugin for MCreator that targets Fabric and Minecraft 26.3.
@@ -11,23 +8,29 @@ The plugin is based on the official Fabric-Generator-MCreator project and adds p
 
 | Component | Version |
 | --- | --- |
-| Plugin | 2026.3-2.10.3.7-beta |
-| MCreator | 2026.3.44621 |
+| Plugin | 2026.3-2.10.4.31 |
+| MCreator | 2026.3.49611 |
+| Supported MCreator versions | 2026.3.x (2026.3.49611 and later) |
 | Minecraft | 26.3 |
 | Fabric Loader | 0.20.1 |
-| Fabric API | 0.166.2+26.3 |
+| Fabric API | 0.169.0+26.3 |
 | Java | 25 |
-| Gradle | 9.9.1 |
-| License | GPL-3.0 |
-
-The generator accepts MCreator build numbers 202600344621 through 202600399999.
+| Gradle | 9.9.3 |
 
 ## Installation
 
-1. Build the plugin or use a packaged `generator-fabric-26.3.zip`.
+1. Obtain or build a packaged `generator-fabric-26.3.zip`.
 2. Copy the ZIP into the MCreator `plugins` directory.
-3. Start MCreator and create a workspace with the Fabric 26.3 generator.
-4. Add Fabric API 0.166.2+26.3 to the generated project dependencies when playing the mod.
+3. Start MCreator and create a workspace with the Minecraft Fabric 26.3 generator.
+4. Add Fabric API 0.169.0+26.3 to the generated project dependencies when running the mod.
+
+## Building
+
+The plugin is built with Gradle 9.9.3 and Java 25. Run `gradlew jar` in the plugin branch root; the ZIP is written to `build/libs/generator-fabric-26.3.zip`.
+
+The plugin declares its version through the `pluginVersion` and `pluginRevision` properties in `gradle.properties`. The archive only contains `plugin.json`, `LICENSE`, and the generator directory.
+
+The Gradle wrapper downloads its distribution from `services.gradle.org`; generated workspaces resolve Fabric Loader and Fabric API from `maven.fabricmc.net` and Minecraft libraries from the standard Mojang repositories.
 
 ## Procedure Coverage
 
@@ -41,8 +44,6 @@ The plugin adds 43 procedure templates that were missing from the Fabric generat
 - Item containers: slot get/set procedures using `DataComponents.CONTAINER`.
 - Utility procedures: fuel burn time, piglin currency check, and enchantment power bonus.
 
-See `MIGRATION-REPORT.md` for the complete mapping and for the features that remain unsupported.
-
 ## Known Limitations
 
 - Block inventories require a block entity. The block generator creates one when the inventory option is enabled.
@@ -51,14 +52,14 @@ See `MIGRATION-REPORT.md` for the complete mapping and for the features that rem
 - Item container access uses vanilla item components and is limited to 256 slots.
 - The NeoForge energy and fluid tank procedure groups are not implemented because the supplied Fabric resources do not provide an equivalent storage API.
 
-## Validation
-
-The plugin ZIP was built successfully and loaded by the MCreator 2026.3 plugin loader. A headless MCreator workspace containing a block with an inventory, an item, and a procedure generated 24 Java sources; those sources compiled against Minecraft 26.3, Fabric Loader 0.20.1, Fabric API 0.166.2+26.3, Fabric Data Attachment API, and Mixin Extras.
-
 ## Credits and License
 
 Generator maintained for this distribution by LitQA and the Moegirl Deepseek project.
 
 Based on Fabric-Generator-MCreator by Goldorion, NerdyPuzzle, Spectrall, and contributors. The generator also reuses structure and templates from the official MCreator NeoForge generator.
 
-Licensed under GNU GPL version 3.0. See `LICENSE` for the complete license text and the template exception.
+This distribution is released under CC BY-NC 4.0. Because the generator is derived from MCreator generator content distributed under GNU GPL version 3.0, the complete GPL text and its template exception ship in `LICENSE` and continue to govern those inherited parts.
+
+## Source
+
+Sources are published in this repository: `plugin.json` and `CHANGELOG.md` at the branch root, `docs/README.md` for this document, and `src/main/resources/fabric-26.3/` for the generator definitions, templates, and procedures.

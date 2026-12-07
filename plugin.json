@@ -1,7 +1,7 @@
 {
   "id": "generator-fabric-26.3",
   "weight": 0,
-  "supportedversions": [202600344621, 202600399999],
+  "supportedversions": [202600349611, 202600399999],
   "info": {
     "name": "Minecraft Fabric 26.3 Generator",
     "version": "${pluginVersion}",
